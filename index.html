@@ -429,48 +429,6 @@
       box-shadow: 0 4px 14px rgba(var(--dynamic-rgb), 0.22);
     }
 
-    /* Import Tools Bar inside Koleksi */
-    .import-tools-card {
-      margin: 8px 16px 4px;
-      padding: 12px;
-      border-radius: 16px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .import-tools-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .import-tool-btn {
-      flex: 1;
-      min-width: 135px;
-      padding: 9px 11px;
-      border-radius: 11px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border-glass);
-      color: var(--text-primary);
-      font-size: 12px;
-      font-weight: 600;
-      text-align: center;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .import-tool-btn.primary {
-      background: var(--accent);
-      color: var(--accent-text);
-      border-color: var(--accent);
-    }
-
     /* Spotlight Cards */
     .spotlight-row {
       display: flex;
@@ -2027,27 +1985,22 @@
         <div class="track-list" id="exploreList"></div>
       </section>
 
-      <!-- VIEW 3: KOLEKSI & PLAYLIST -->
+      <!-- VIEW 3: KOLEKSI -->
       <section class="view-section" id="viewKoleksi">
         <div class="sec-header">
           <h2 class="sec-title">Koleksi Musik</h2>
-          <button class="pill-action-btn glass-touch" id="btnCreatePlaylistOpen">+ Playlist</button>
-        </div>
-
-        <div class="import-tools-card">
-          <div style="font-size:12px; color:var(--text-secondary);">Tambahkan musik offline dari perangkat atau tautan langsung:</div>
-          <div class="import-tools-row">
-            <label for="audioFileAnyInput" class="import-tool-btn primary" role="button" tabindex="0">&#128193; Pilih dari File HP</label>
-            <label for="audioFileInput" class="import-tool-btn" role="button" tabindex="0">&#127925; Pemilih Audio</label>
-            <button class="import-tool-btn" id="btnOpenAddUrlModal">&#128279; Tambah Link MP3</button>
-          </div>
+          <label for="audioFileAnyInput" class="pill-action-btn glass-touch" id="btnImportLibrary" role="button" tabindex="0">+ Tambah Lagu dari HP</label>
         </div>
 
         <div class="chips-row" id="libraryFilterChips">
           <button class="chip glass-touch active" data-lib="all">Semua</button>
-          <button class="chip glass-touch" data-lib="playlists">Playlist Saya</button>
           <button class="chip glass-touch" data-lib="liked">Disukai</button>
           <button class="chip glass-touch" data-lib="local">Lagu dari HP</button>
+          <button class="chip glass-touch" data-lib="playlists">Playlist</button>
+        </div>
+
+        <div id="localScanBar" style="display:none; padding: 6px 16px 2px;">
+          <button class="seg-btn" id="btnScanPhoneMusic" style="width:100%; padding:9px 12px; text-align:center;">&#128269; Pindai Otomatis Semua Musik di HP</button>
         </div>
 
         <div id="playlistViewContainer" style="display:none;"></div>
@@ -3227,6 +3180,32 @@
       ['#6d28d9', '#09090b']
     ];
 
+    function getNativeMediaPlugin() {
+      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AryaMedia) {
+        return window.Capacitor.Plugins.AryaMedia;
+      }
+      return null;
+    }
+
+    function convertNativePathToUrl(filePath) {
+      if (!filePath) return '';
+      if (window.Capacitor && typeof window.Capacitor.convertFileSrc === 'function') {
+        return window.Capacitor.convertFileSrc(filePath);
+      }
+      return filePath.startsWith('file://') ? filePath : ('file://' + filePath);
+    }
+
+    function parseAudioFileName(rawName, idx = 0) {
+      const cleanName = (rawName || `Lagu_HP_${idx + 1}`)
+        .replace(/\.[^/.]+$/, '')
+        .replace(/[_-]+/g, ' ')
+        .trim() || 'Lagu Offline';
+      const parts = cleanName.split(' - ');
+      const artist = parts.length > 1 ? parts[0].trim() : 'Lagu dari HP';
+      const title = parts.length > 1 ? parts.slice(1).join(' - ').trim() : cleanName;
+      return { title, artist };
+    }
+
     function readBlobViaFileReader(file) {
       return new Promise((resolve, reject) => {
         try {
@@ -3240,23 +3219,6 @@
       });
     }
 
-    function probeAudioPlayable(url) {
-      return new Promise(resolve => {
-        const probe = new Audio();
-        let settled = false;
-        const done = ok => {
-          if (settled) return;
-          settled = true;
-          probe.src = '';
-          resolve(ok);
-        };
-        const t = setTimeout(() => done(true), 1800);
-        probe.onloadedmetadata = () => { clearTimeout(t); done(true); };
-        probe.onerror = () => { clearTimeout(t); done(false); };
-        probe.src = url;
-      });
-    }
-
     async function loadLocalTracksFromDB() {
       try {
         const db = await openMusicDB();
@@ -3267,6 +3229,20 @@
           req.onsuccess = () => {
             const rows = req.result || [];
             localTracks = rows.map(item => {
+              if (item.nativeFilePath) {
+                return {
+                  id: item.id,
+                  title: item.title,
+                  artist: item.artist || 'Lagu dari HP',
+                  artwork: item.artwork || makeArtSVG(item.title, '#0f766e', '#09090b'),
+                  streamUrl: convertNativePathToUrl(item.nativeFilePath),
+                  nativeFilePath: item.nativeFilePath,
+                  source: 'LOKAL',
+                  explicit: false,
+                  views: 'Memori HP',
+                  mood: 'Remix'
+                };
+              }
               if (item.directStreamUrl) {
                 return {
                   id: item.id,
@@ -3316,35 +3292,119 @@
       }
     }
 
+    async function persistNativeTracks(nativeItems, silent = false) {
+      if (!nativeItems || !nativeItems.length) return 0;
+      const db = await openMusicDB();
+      let added = 0;
+
+      for (let i = 0; i < nativeItems.length; i++) {
+        const it = nativeItems[i];
+        if (!it || !it.filePath) continue;
+        const parsed = parseAudioFileName(it.fileName || it.title, i);
+        const title = (it.title && it.title !== '<unknown>') ? it.title : parsed.title;
+        const artist = (it.artist && it.artist !== '<unknown>') ? it.artist : parsed.artist;
+        const id = it.id || ('native_' + Math.abs(it.filePath.split('').reduce((a, b) => ((a << 5) - a + b.charCodeAt(0)) | 0, 0)));
+        const pal = LOCAL_PALETTES[(added + i) % LOCAL_PALETTES.length];
+        const artwork = makeArtSVG(title, pal[0], pal[1]);
+
+        const record = {
+          id,
+          title,
+          artist,
+          artwork,
+          nativeFilePath: it.filePath
+        };
+
+        await new Promise(res => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).put(record);
+          tx.oncomplete = () => { added++; res(); };
+          tx.onerror = () => res();
+        });
+      }
+
+      await loadLocalTracksFromDB();
+      if (localTracks.length === 0 && getNativeMediaPlugin()) {
+        await scanPhoneMusicLibrary(true);
+      }
+      renderHome();
+      renderLibrary();
+
+      if (added > 0 && !silent) {
+        showToast(`${added} lagu dari HP berhasil ditambahkan!`);
+        if (localTracks.length > 0 && !isPlaying) {
+          currentTrack = localTracks[0];
+          currentQueue = [...localTracks, ...homeRemixTracks];
+          currentIndex = 0;
+          activeAudio = localAudio;
+          updateAmbientFromImage(currentTrack.artwork, currentTrack.title);
+          updatePlayerUI();
+        }
+      }
+      return added;
+    }
+
+    async function pickNativeAudioFromPhone() {
+      const plugin = getNativeMediaPlugin();
+      if (!plugin) return false;
+      try {
+        const res = await plugin.pickAudioFiles();
+        const tracks = (res && res.tracks) || [];
+        if (tracks.length > 0) {
+          await persistNativeTracks(tracks, false);
+        }
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    async function scanPhoneMusicLibrary(silent = false) {
+      const plugin = getNativeMediaPlugin();
+      if (!plugin) {
+        if (!silent) showToast('Gunakan tombol + Tambah Lagu dari HP untuk memilih file.');
+        return 0;
+      }
+      if (!silent) showToast('Memindai musik di penyimpanan HP...');
+      try {
+        const res = await plugin.scanDeviceAudio();
+        const tracks = (res && res.tracks) || [];
+        if (tracks.length > 0) {
+          const count = await persistNativeTracks(tracks, true);
+          if (!silent && count > 0) showToast(`Ditemukan ${count} lagu dari memori HP!`);
+          return count;
+        } else if (!silent) {
+          showToast('Tidak ada file MP3 ditemukan. Ketuk + Tambah Lagu dari HP.');
+        }
+      } catch (_) {
+        if (!silent) showToast('Pastikan izin Musik & Audio sudah diizinkan.');
+      }
+      return 0;
+    }
+
     async function saveLocalFiles(fileList) {
       if (!fileList || !fileList.length) return;
-      showToast('Membaca file audio dari HP...');
+      showToast('Memuat lagu dari HP...');
       let db = null;
       try {
         db = await openMusicDB();
       } catch (_) {}
 
       let added = 0;
-      let savedPermanent = 0;
 
       for (let i = 0; i < fileList.length; i++) {
         const file = fileList[i];
         if (!file) continue;
 
-        const rawName = file.name || `Lagu_HP_${Date.now()}_${i}.mp3`;
-        const cleanName = rawName.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim() || 'Lagu Offline';
-        const parts = cleanName.split(' - ');
-        const artist = parts.length > 1 ? parts[0].trim() : 'Lagu dari HP';
-        const title = parts.length > 1 ? parts.slice(1).join(' - ').trim() : cleanName;
+        const parsed = parseAudioFileName(file.name, i);
         const id = 'local_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 6);
         const pal = LOCAL_PALETTES[(added + i) % LOCAL_PALETTES.length];
-        const artwork = makeArtSVG(title, pal[0], pal[1]);
+        const artwork = makeArtSVG(parsed.title, pal[0], pal[1]);
         const mime = file.type && file.type.startsWith('audio/') ? file.type : 'audio/mpeg';
 
         let storedInDB = false;
 
-        // Tier 1 & 2: Read binary via FileReader / arrayBuffer for persistent IndexedDB storage
-        if (db && file.size > 0) {
+        if (db && file.size > 0 && file.size < 25 * 1024 * 1024) {
           try {
             let arrayBuf = null;
             try {
@@ -3357,7 +3417,7 @@
 
             if (arrayBuf && arrayBuf.byteLength > 0) {
               const safeBlob = new Blob([arrayBuf], { type: mime });
-              const record = { id, title, artist, mime, artwork, blob: safeBlob };
+              const record = { id, title: parsed.title, artist: parsed.artist, mime, artwork, blob: safeBlob };
               storedInDB = await new Promise(res => {
                 try {
                   const tx = db.transaction(STORE_NAME, 'readwrite');
@@ -3376,38 +3436,35 @@
 
         if (storedInDB) {
           added++;
-          savedPermanent++;
         } else {
-          // Tier 3: Direct ObjectURL stream (bypasses Android WebView FileReader NotReadableError on content:// URIs)
+          // Direct ObjectURL without probe rejection so Android content:// files ALWAYS load
           try {
             const directUrl = URL.createObjectURL(file);
-            const ok = await probeAudioPlayable(directUrl);
-            if (ok) {
-              sessionFallbackTracks.unshift({
-                id,
-                title,
-                artist,
-                artwork,
-                streamUrl: directUrl,
-                source: 'LOKAL',
-                explicit: false,
-                views: 'Memori HP',
-                mood: 'Remix'
-              });
-              added++;
-            } else {
-              URL.revokeObjectURL(directUrl);
-            }
+            sessionFallbackTracks.unshift({
+              id,
+              title: parsed.title,
+              artist: parsed.artist,
+              artwork,
+              streamUrl: directUrl,
+              source: 'LOKAL',
+              explicit: false,
+              views: 'Memori HP',
+              mood: 'Remix'
+            });
+            added++;
           } catch (_) {}
         }
       }
 
       await loadLocalTracksFromDB();
+      if (localTracks.length === 0 && getNativeMediaPlugin()) {
+        await scanPhoneMusicLibrary(true);
+      }
       renderHome();
       renderLibrary();
 
       if (added > 0) {
-        showToast(savedPermanent === added ? `${added} lagu disimpan offline!` : `${added} lagu dimuat dari HP!`);
+        showToast(`${added} lagu berhasil dimuat dari HP!`);
         if (localTracks.length > 0 && !isPlaying) {
           currentTrack = localTracks[0];
           currentQueue = [...localTracks, ...homeRemixTracks];
@@ -3417,7 +3474,7 @@
           updatePlayerUI();
         }
       } else {
-        showToast('File tidak terbaca. Coba pilih lewat tombol "Pilih dari File HP".');
+        showToast('Gagal membaca file audio yang dipilih.');
       }
     }
 
@@ -3440,6 +3497,9 @@
         tx.onerror = () => res();
       });
       await loadLocalTracksFromDB();
+      if (localTracks.length === 0 && getNativeMediaPlugin()) {
+        await scanPhoneMusicLibrary(true);
+      }
       renderHome();
       renderLibrary();
       const created = localTracks.find(t => t.id === id);
@@ -3465,6 +3525,9 @@
 
       currentQueue = currentQueue.filter(t => t.id !== id);
       await loadLocalTracksFromDB();
+      if (localTracks.length === 0 && getNativeMediaPlugin()) {
+        await scanPhoneMusicLibrary(true);
+      }
       renderHome();
       renderLibrary();
       updatePlayerUI();
@@ -4039,10 +4102,15 @@
     function renderLibrary() {
       const container = document.getElementById('libraryList');
       const plContainer = document.getElementById('playlistViewContainer');
+      const scanBar = document.getElementById('localScanBar');
 
       document.querySelectorAll('#libraryFilterChips .chip').forEach(c => {
         c.classList.toggle('active', c.dataset.lib === activeLibFilter);
       });
+
+      if (scanBar) {
+        scanBar.style.display = (activeLibFilter === 'local' && getNativeMediaPlugin()) ? 'block' : 'none';
+      }
 
       if (activeLibFilter === 'playlists') {
         container.style.display = 'none';
@@ -4083,11 +4151,19 @@
         }
 
         if (userPlaylists.length === 0) {
-          plContainer.innerHTML = `<div style="padding:36px 20px; text-align:center; color:var(--text-secondary); font-size:13.5px;">Belum ada playlist kustom.<br/>Ketuk tombol <b>+ Playlist</b> di atas untuk membuatnya.</div>`;
+          plContainer.innerHTML = `
+            <div style="padding:32px 20px; text-align:center; color:var(--text-secondary); font-size:13.5px;">
+              Belum ada playlist kustom.<br/>
+              <button class="pill-action-btn" id="btnInlineCreatePl" style="margin-top:12px;">+ Buat Playlist Baru</button>
+            </div>`;
+          document.getElementById('btnInlineCreatePl').addEventListener('click', () => openPlaylistModal(null));
           return;
         }
 
         plContainer.innerHTML = `
+          <div style="padding:6px 16px 2px; display:flex; justify-content:flex-end;">
+            <button class="seg-btn" id="btnInlineCreatePl2">+ Buat Playlist</button>
+          </div>
           <div class="playlist-grid">
             ${userPlaylists.map(pl => `
               <div class="playlist-card glass-touch" data-open-pl="${pl.id}">
@@ -4101,6 +4177,8 @@
             `).join('')}
           </div>
         `;
+        const inlineBtn2 = document.getElementById('btnInlineCreatePl2');
+        if (inlineBtn2) inlineBtn2.addEventListener('click', () => openPlaylistModal(null));
         plContainer.querySelectorAll('[data-open-pl]').forEach(card => {
           card.addEventListener('click', () => {
             activePlaylistId = card.dataset.openPl;
@@ -4127,7 +4205,7 @@
       if (items.length === 0) {
         container.innerHTML = `
           <div style="padding:36px 20px; text-align:center; color:var(--text-secondary); font-size:13.5px;">
-            Belum ada lagu di kategori ini.<br/>Ketuk ikon hati pada lagu atau gunakan tombol <b>Pilih dari File HP</b> di atas.
+            Belum ada lagu di kategori ini.<br/>Ketuk ikon hati pada lagu atau tambahkan file MP3 dari HP.
           </div>
         `;
         return;
@@ -4144,6 +4222,104 @@
     // =========================================================================
     // DUAL AUDIO PLAYBACK ENGINE
     // =========================================================================
+    // =========================================================================
+    // PIPED FULL-AUDIO UPGRADER (AUTO-UPGRADE 30s APPLE PREVIEW TO FULL STREAM)
+    // =========================================================================
+    const PIPED_INSTANCES = [
+      'https://pipedapi.kavin.rocks',
+      'https://pipedapi.tokhmi.xyz',
+      'https://pipedapi.projectsegfau.lt',
+      'https://kavin.rocks',
+      'https://tokhmi.xyz',
+      'https://projectsegfau.lt'
+    ];
+    const pipedStreamCache = new Map();
+
+    async function fetchWithTimeout(url, timeoutMs = 4500) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        return await fetch(url, { signal: ctrl.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function fetchFullAudio(query) {
+      const cleanQuery = (query || '').trim();
+      if (!cleanQuery) return null;
+      if (pipedStreamCache.has(cleanQuery)) {
+        return pipedStreamCache.get(cleanQuery);
+      }
+
+      for (const host of PIPED_INSTANCES) {
+        try {
+          const res = await fetchWithTimeout(
+            `${host}/search?q=${encodeURIComponent(cleanQuery)}&filter=music_songs`,
+            4000
+          );
+          if (!res.ok) continue;
+          const contentType = res.headers.get('content-type') || '';
+          if (!contentType.includes('application/json')) continue;
+
+          const data = await res.json();
+          const items = data.items || [];
+          const item = items.find(it => it && it.url && it.url.includes('v='));
+          if (!item) continue;
+
+          const videoId = item.url.split('v=')[1].split('&')[0];
+          if (!videoId) continue;
+
+          const streamRes = await fetchWithTimeout(`${host}/streams/${videoId}`, 4500);
+          if (!streamRes.ok) continue;
+          const streamData = await streamRes.json();
+          const streams = (streamData.audioStreams || []).filter(s => s && s.url);
+          streams.sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0));
+          const bestAudio = streams[0];
+          if (bestAudio && bestAudio.url) {
+            pipedStreamCache.set(cleanQuery, bestAudio.url);
+            return bestAudio.url;
+          }
+        } catch (_) {}
+      }
+      return null;
+    }
+
+    (function installAudioUpgradeHook() {
+      const origPlay = HTMLAudioElement.prototype.play;
+      HTMLAudioElement.prototype.play = async function() {
+        try {
+          if (this.src && this.src.includes('apple.com') && !this.dataset.upgraded) {
+            const trackTitle = (currentTrack && currentTrack.title) ? currentTrack.title : '';
+            const trackArtist = (currentTrack && currentTrack.artist) ? currentTrack.artist : '';
+            const fallbackEl = document.querySelector('#npTitle, #miniTitle, .track-row.playing .track-title');
+            const query = trackTitle
+              ? `${trackTitle} ${trackArtist}`.trim()
+              : (fallbackEl ? fallbackEl.textContent.trim() : '');
+
+            if (query) {
+              this.dataset.upgraded = 'pending';
+              const fullUrl = await fetchFullAudio(query);
+              if (fullUrl) {
+                this.src = fullUrl;
+                this.dataset.upgraded = 'done';
+                if (currentTrack && currentTrack.streamUrl && currentTrack.streamUrl.includes('apple.com')) {
+                  currentTrack.streamUrl = fullUrl;
+                  currentTrack.source = 'FULL';
+                  updatePlayerUI();
+                }
+              } else {
+                this.dataset.upgraded = 'fallback';
+              }
+            }
+          }
+        } catch (_) {
+          this.dataset.upgraded = 'fallback';
+        }
+        return origPlay.apply(this, arguments);
+      };
+    })();
+
     function stopAllPlayers() {
       streamAudio.pause();
       localAudio.pause();
@@ -4192,6 +4368,8 @@
       }
 
       stopAllPlayers();
+      delete streamAudio.dataset.upgraded;
+      delete localAudio.dataset.upgraded;
 
       const isLocal = track.source === 'LOKAL';
       activeAudio = isLocal ? localAudio : streamAudio;
@@ -4732,7 +4910,21 @@
       });
     });
 
-    document.getElementById('btnCreatePlaylistOpen').addEventListener('click', () => openPlaylistModal(null));
+    ['btnImportHome', 'btnImportLibrary'].forEach(btnId => {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      btn.addEventListener('click', async e => {
+        if (getNativeMediaPlugin()) {
+          e.preventDefault();
+          await pickNativeAudioFromPhone();
+        }
+      });
+    });
+
+    const scanBtn = document.getElementById('btnScanPhoneMusic');
+    if (scanBtn) {
+      scanBtn.addEventListener('click', () => scanPhoneMusicLibrary(false));
+    }
     document.getElementById('playlistModal').addEventListener('click', e => {
       if (e.target.id === 'playlistModal') e.target.classList.remove('open');
     });
@@ -4752,10 +4944,6 @@
     });
 
     const addUrlModal = document.getElementById('addUrlModal');
-    document.getElementById('btnOpenAddUrlModal').addEventListener('click', () => {
-      addUrlModal.classList.add('open');
-      armBackTrap();
-    });
     addUrlModal.addEventListener('click', e => {
       if (e.target === addUrlModal) addUrlModal.classList.remove('open');
     });
@@ -5352,6 +5540,9 @@
       renderSkeletons(document.getElementById('mixList'), 4);
 
       await loadLocalTracksFromDB();
+      if (localTracks.length === 0 && getNativeMediaPlugin()) {
+        await scanPhoneMusicLibrary(true);
+      }
       await initAudiusHost();
 
       const [customInitial, audiusElectronic, audiusChillMix, itunesInitial] = await Promise.all([
