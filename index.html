@@ -31,7 +31,7 @@
       --glass-enabled: 1;
       --ambient-enabled: 1;
       --title-scale: 1;
-      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-top: max(16px, env(safe-area-inset-top, 16px));
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
@@ -105,7 +105,7 @@
     .app-header {
       position: relative;
       z-index: 20;
-      padding: calc(12px + var(--safe-top)) 16px 10px;
+      padding: calc(14px + var(--safe-top)) 16px 10px;
       background: rgba(8, 8, 10, 0.78);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
@@ -285,7 +285,11 @@
       -webkit-overflow-scrolling: touch;
       touch-action: pan-y;
       overscroll-behavior-y: contain;
-      padding-bottom: calc(168px + var(--safe-bottom));
+      padding-bottom: calc(184px + var(--safe-bottom));
+    }
+
+    #viewProfil {
+      padding-bottom: 150px;
     }
 
     .main-scroll::-webkit-scrollbar {
@@ -814,7 +818,7 @@
        PROFIL / TEMPAT AKUN VIEW
        ===================================================================== */
     .profile-hero-card {
-      margin: 12px 16px;
+      margin: 12px 16px 0;
       border-radius: 22px;
       background: var(--bg-card);
       border: 1px solid var(--border-glass);
@@ -866,7 +870,7 @@
       width: 74px;
       height: 74px;
       border-radius: 50%;
-      overflow: hidden;
+      overflow: visible;
       background: #202028;
       border: 3px solid var(--bg-card);
       box-shadow: 0 0 0 2px rgb(var(--dynamic-rgb)), 0 8px 20px rgba(0, 0, 0, 0.5);
@@ -878,24 +882,28 @@
     .avatar-wrap img {
       width: 100%;
       height: 100%;
+      border-radius: 50%;
       object-fit: cover;
       display: block;
     }
 
     .avatar-edit-badge {
       position: absolute;
-      bottom: 0;
-      right: 0;
-      width: 22px;
-      height: 22px;
+      bottom: -1px;
+      right: -1px;
+      width: 23px;
+      height: 23px;
       border-radius: 50%;
       background: var(--accent);
       color: var(--accent-text);
+      border: 2px solid var(--bg-card);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 11px;
       font-weight: 700;
+      z-index: 2;
     }
 
     .profile-identity {
@@ -1025,8 +1033,8 @@
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin: 12px 16px;
+      gap: 12px;
+      margin: 12px 16px 0;
     }
 
     .stat-box {
@@ -1092,7 +1100,7 @@
     }
 
     .taste-card {
-      margin: 12px 16px;
+      margin: 12px 16px 0;
       padding: 16px;
       border-radius: 18px;
       background: var(--bg-card);
@@ -1761,11 +1769,134 @@
       transform: scale(0.93);
     }
 
-    .np-quick-pills {
+    .np-quick-pills,
+    .np-quick-pills-secondary {
       display: flex;
       justify-content: center;
+      align-items: center;
       gap: 8px;
       flex-wrap: wrap;
+    }
+
+    .np-quick-pills-secondary {
+      margin-top: 8px;
+    }
+
+    .np-quick-pills .seg-btn,
+    .np-quick-pills-secondary .seg-btn {
+      padding: 6px 13px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    .np-quick-pills .seg-btn:active,
+    .np-quick-pills-secondary .seg-btn:active {
+      transform: scale(0.95);
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    /* Full-Screen Frosted-Glass Lyrics Modal */
+    .lyrics-full-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 88;
+      max-width: 540px;
+      margin: 0 auto;
+      background:
+        radial-gradient(circle at 50% 12%, rgba(var(--dynamic-rgb), 0.26) 0%, rgba(10, 10, 15, 0.90) 58%),
+        rgba(8, 8, 12, 0.88);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      display: none;
+      flex-direction: column;
+      padding: calc(14px + var(--safe-top)) 18px calc(24px + var(--safe-bottom));
+      animation: viewFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .lyrics-full-modal.open {
+      display: flex;
+    }
+
+    .lyrics-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+    }
+
+    .lyrics-modal-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .lyrics-modal-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lyrics-modal-artist {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lyrics-modal-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .lyrics-close-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-primary);
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .lyrics-modal-scroll {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 18px 4px 56px;
+      white-space: pre-line;
+      font-size: 16.5px;
+      line-height: 1.85;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .lyrics-modal-scroll::-webkit-scrollbar {
+      display: none;
     }
 
     /* Action Bottom Sheet & Generic Modals */
@@ -2105,6 +2236,7 @@
           <h2 class="sec-title">Terakhir Diputar</h2>
         </div>
         <div class="track-list" id="recentHistoryList"></div>
+        <div style="height: 150px; flex-shrink: 0;" aria-hidden="true"></div>
       </section>
 
       <!-- VIEW 5: PENGATURAN -->
@@ -2548,6 +2680,10 @@
           <button class="seg-btn" id="btnNpQuickSpeed">Tempo: 1.0x</button>
           <button class="seg-btn" id="btnNpQuickSleep">Timer: Mati</button>
         </div>
+        <div class="np-quick-pills-secondary">
+          <button class="seg-btn" id="btnNpQuickLyrics">&#127908; Lirik</button>
+          <button class="seg-btn" id="btnNpQuickDownload">&#11015; Download</button>
+        </div>
       </div>
 
       <!-- LYRICS PANE -->
@@ -2577,6 +2713,29 @@
         </div>
         <div class="track-list" id="queueList" style="padding:0;"></div>
       </div>
+    </div>
+
+    <!-- Full-Screen Frosted-Glass Lyrics Modal -->
+    <div class="lyrics-full-modal" id="lyricsFullModal" role="dialog" aria-modal="true" aria-label="Lirik Lagu">
+      <div class="lyrics-modal-header">
+        <div class="lyrics-modal-meta">
+          <div class="lyrics-modal-title" id="lyricsModalTitle">Lirik Lagu</div>
+          <div class="lyrics-modal-artist" id="lyricsModalArtist">Arya Music</div>
+        </div>
+        <div class="lyrics-modal-actions">
+          <button class="seg-btn" id="btnModalReloadLyrics">Cari Ulang</button>
+          <button class="seg-btn" id="btnModalEditLyrics">Tulis</button>
+          <button class="lyrics-close-btn" id="btnCloseLyricsModal" aria-label="Tutup Lirik">&#10005;</button>
+        </div>
+      </div>
+      <div id="modalCustomLyricsEditor" style="display:none; margin-top:12px;">
+        <textarea class="field-textarea" id="textareaModalCustomLyrics" rows="5" placeholder="Tempel atau tulis lirik lagu di sini..."></textarea>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:8px;">
+          <button class="seg-btn" id="btnCancelModalLyrics">Batal</button>
+          <button class="pill-action-btn" id="btnSaveModalLyrics">Simpan Lirik</button>
+        </div>
+      </div>
+      <div class="lyrics-modal-scroll" id="lyricsModalScrollBody">Pilih lagu untuk menampilkan lirik...</div>
     </div>
 
     <!-- 3-Dot Track Menu Modal -->
@@ -2629,11 +2788,13 @@
     <input type="file" id="avatarFileInput" class="apk-native-file-input" accept="image/*" />
     <input type="file" id="backupFileInput" class="apk-native-file-input" accept=".json,application/json,text/plain" />
 
-    <!-- Dual Audio Players: Stream Player (CORS-Safe Native) + Local Player (Web Audio EQ + 8D + FFT) -->
+    <!-- Dual Audio Players + Hidden YouTube IFrame Player -->
+    <div id="yt-hidden-box" style="position:fixed;width:1px;height:1px;opacity:0.01;pointer-events:none;bottom:0;left:0;"></div>
     <audio id="streamAudioPlayer" preload="metadata"></audio>
     <audio id="localAudioPlayer" preload="metadata"></audio>
     <div class="toast" id="toast"></div>
   </div>
+  <script src="https://www.youtube.com/iframe_api"></script>
 
   <script>
     /* ==========================================================================
@@ -2816,7 +2977,7 @@
     let lastBackPress = 0;
 
     function handleBackNavigation() {
-      for (const id of ['trackMenuModal', 'playlistModal', 'addUrlModal']) {
+      for (const id of ['lyricsFullModal', 'trackMenuModal', 'playlistModal', 'addUrlModal']) {
         const m = document.getElementById(id);
         if (m && m.classList.contains('open')) {
           m.classList.remove('open');
@@ -3004,6 +3165,12 @@
       }
 
       const targetVol = Math.max(0.1, Math.min(1, settings.volume / 100));
+      if (ytReady && ytPlayer) {
+        try {
+          ytPlayer.setVolume(settings.volume);
+          ytPlayer.setPlaybackRate(settings.speed);
+        } catch (_) {}
+      }
       [streamAudio, localAudio].forEach(el => {
         el.volume = targetVol;
         el.playbackRate = settings.speed;
@@ -3535,17 +3702,52 @@
     }
 
     // =========================================================================
-    // MEDIA SESSION API (LOCK SCREEN & NOTIFICATION CONTROLS)
+    // MEDIA SESSION API (KAPSUL LAYAR ATAS HP & KONTROL NOTIFIKASI ANDROID)
     // =========================================================================
-    function updateMediaSessionMetadata(track) {
+    const mediaArtworkPngCache = new Map();
+
+    function ensureRasterArtworkUrl(rawArt) {
+      const src = rawArt || FALLBACK_ART;
+      if (!src.startsWith('data:image/svg+xml')) {
+        return Promise.resolve(src);
+      }
+      if (mediaArtworkPngCache.has(src)) {
+        return Promise.resolve(mediaArtworkPngCache.get(src));
+      }
+      return new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const c = document.createElement('canvas');
+            c.width = 512;
+            c.height = 512;
+            const ctx = c.getContext('2d');
+            ctx.drawImage(img, 0, 0, 512, 512);
+            const pngUrl = c.toDataURL('image/png');
+            mediaArtworkPngCache.set(src, pngUrl);
+            resolve(pngUrl);
+          } catch (_) {
+            resolve(src);
+          }
+        };
+        img.onerror = () => resolve(src);
+        img.src = src;
+      });
+    }
+
+    async function updateMediaSessionMetadata(track) {
       if (!('mediaSession' in navigator) || !track) return;
       try {
+        const artUrl = await ensureRasterArtworkUrl(track.artwork || FALLBACK_ART);
+        const artType = artUrl.startsWith('data:image/png') ? 'image/png' : 'image/jpeg';
         navigator.mediaSession.metadata = new MediaMetadata({
           title: track.title || 'Arya Music',
           artist: track.artist || 'Arya',
           album: 'Arya Streaming Musik',
           artwork: [
-            { src: track.artwork || FALLBACK_ART, sizes: '512x512', type: 'image/png' }
+            { src: artUrl, sizes: '96x96', type: artType },
+            { src: artUrl, sizes: '192x192', type: artType },
+            { src: artUrl, sizes: '512x512', type: artType }
           ]
         });
         navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
@@ -3555,12 +3757,21 @@
     function initMediaSessionHandlers() {
       if (!('mediaSession' in navigator)) return;
       try {
-        navigator.mediaSession.setActionHandler('play', () => togglePlayPause());
-        navigator.mediaSession.setActionHandler('pause', () => togglePlayPause());
+        navigator.mediaSession.setActionHandler('play', () => {
+          if (!isPlaying) togglePlayPause();
+        });
+        navigator.mediaSession.setActionHandler('pause', () => {
+          if (isPlaying) togglePlayPause();
+        });
         navigator.mediaSession.setActionHandler('previoustrack', () => playPrev());
         navigator.mediaSession.setActionHandler('nexttrack', () => playNext(true));
         navigator.mediaSession.setActionHandler('seekto', details => {
-          if (details && typeof details.seekTime === 'number' && isFinite(activeAudio.duration)) {
+          if (!details || typeof details.seekTime !== 'number') return;
+          if (activeYtMode && ytReady && ytPlayer && typeof ytPlayer.seekTo === 'function') {
+            ytPlayer.seekTo(Math.max(0, details.seekTime), true);
+            return;
+          }
+          if (isFinite(activeAudio.duration)) {
             activeAudio.currentTime = Math.max(0, Math.min(activeAudio.duration, details.seekTime));
           }
         });
@@ -3569,30 +3780,54 @@
     initMediaSessionHandlers();
 
     // =========================================================================
-    // LYRICS ENGINE (AUTO-FETCH LRCLIB / LYRICS.OVH + CUSTOM OFFLINE LYRICS)
+    // LYRICS ENGINE (LRCLIB FREE API + FULL-SCREEN MODAL + CUSTOM OFFLINE LYRICS)
     // =========================================================================
     let lastLyricsTrackId = null;
 
+    function setLyricsDisplayText(text, isLoaded = false) {
+      const box = document.getElementById('lyricsContentBox');
+      const modalBody = document.getElementById('lyricsModalScrollBody');
+      if (box) {
+        box.textContent = text;
+        box.dataset.loaded = isLoaded ? '1' : '0';
+      }
+      if (modalBody) {
+        modalBody.textContent = text;
+        modalBody.dataset.loaded = isLoaded ? '1' : '0';
+      }
+    }
+
+    function openLyricsFullModal() {
+      const modal = document.getElementById('lyricsFullModal');
+      document.getElementById('lyricsModalTitle').textContent = currentTrack ? currentTrack.title : 'Lirik Lagu';
+      document.getElementById('lyricsModalArtist').textContent = currentTrack ? currentTrack.artist : 'Arya Music';
+      document.getElementById('modalCustomLyricsEditor').style.display = 'none';
+      modal.classList.add('open');
+      armBackTrap();
+      loadLyricsForCurrentTrack(false);
+    }
+
     async function loadLyricsForCurrentTrack(forceRefresh = false) {
       const box = document.getElementById('lyricsContentBox');
+      document.getElementById('lyricsModalTitle').textContent = currentTrack ? currentTrack.title : 'Lirik Lagu';
+      document.getElementById('lyricsModalArtist').textContent = currentTrack ? currentTrack.artist : 'Arya Music';
+
       if (!currentTrack) {
-        box.textContent = 'Pilih lagu terlebih dahulu untuk melihat lirik.';
+        setLyricsDisplayText('Pilih lagu terlebih dahulu untuk melihat lirik.', false);
         return;
       }
 
-      // Check custom user lyrics first
       if (!forceRefresh && customLyricsMap[currentTrack.id]) {
-        box.textContent = customLyricsMap[currentTrack.id];
+        setLyricsDisplayText(customLyricsMap[currentTrack.id], true);
         return;
       }
 
-      if (!forceRefresh && lastLyricsTrackId === currentTrack.id && box.dataset.loaded === '1') {
+      if (!forceRefresh && lastLyricsTrackId === currentTrack.id && box && box.dataset.loaded === '1') {
         return;
       }
 
       lastLyricsTrackId = currentTrack.id;
-      box.dataset.loaded = '0';
-      box.textContent = `Mencari lirik untuk "${currentTrack.title}"...`;
+      setLyricsDisplayText(`Mencari lirik untuk "${currentTrack.title}" dari LRCLIB...`, false);
 
       const cleanTitle = currentTrack.title.replace(/\(.*?\)|\[.*?\]|official|video|lyrics|remix|dj/gi, '').trim() || currentTrack.title;
       const cleanArtist = currentTrack.artist.replace(/Lagu dari HP|DJ Producer|Artis/gi, '').trim();
@@ -3602,10 +3837,13 @@
         const res = await fetch(`https://lrclib.net/api/search?q=${q}`);
         if (res.ok) {
           const items = await res.json();
-          if (Array.isArray(items) && items.length > 0 && items[0].plainLyrics) {
-            box.textContent = items[0].plainLyrics;
-            box.dataset.loaded = '1';
-            return;
+          if (Array.isArray(items) && items.length > 0) {
+            const match = items.find(it => it && (it.plainLyrics || it.syncedLyrics)) || items[0];
+            const rawLyrics = match.plainLyrics || (match.syncedLyrics ? match.syncedLyrics.replace(/\[\d{2}:\d{2}(?:\.\d{1,3})?\]/g, '').trim() : '');
+            if (rawLyrics) {
+              setLyricsDisplayText(rawLyrics, true);
+              return;
+            }
           }
         }
       } catch (_) {}
@@ -3616,15 +3854,17 @@
           if (res2.ok) {
             const data2 = await res2.json();
             if (data2 && data2.lyrics) {
-              box.textContent = data2.lyrics.trim();
-              box.dataset.loaded = '1';
+              setLyricsDisplayText(data2.lyrics.trim(), true);
               return;
             }
           }
         } catch (_) {}
       }
 
-      box.textContent = `Lirik otomatis belum ditemukan untuk "${currentTrack.title}".\n\nKetuk tombol "Tulis Lirik" di atas untuk menambahkan atau menempel lirik sendiri secara offline.`;
+      setLyricsDisplayText(
+        `Lirik otomatis belum ditemukan di LRCLIB untuk "${currentTrack.title}".\n\nKetuk tombol "Tulis" di pojok kanan atas untuk menempel atau menulis lirik sendiri secara offline.`,
+        false
+      );
     }
 
     // =========================================================================
@@ -4223,17 +4463,80 @@
     // DUAL AUDIO PLAYBACK ENGINE
     // =========================================================================
     // =========================================================================
-    // PIPED FULL-AUDIO UPGRADER (AUTO-UPGRADE 30s APPLE PREVIEW TO FULL STREAM)
+    // YOUTUBE IFRAME PLAYER API + PIPED SEARCH BRIDGE (FULL SONG PLAYBACK)
     // =========================================================================
-    const PIPED_INSTANCES = [
-      'https://pipedapi.kavin.rocks',
-      'https://pipedapi.tokhmi.xyz',
-      'https://pipedapi.projectsegfau.lt',
-      'https://kavin.rocks',
-      'https://tokhmi.xyz',
-      'https://projectsegfau.lt'
-    ];
-    const pipedStreamCache = new Map();
+    let ytPlayer = null;
+    let ytReady = false;
+    let activeYtMode = false;
+    let lastYtQuery = '';
+    const ytIdCache = new Map();
+
+    window.onYouTubeIframeAPIReady = function() {
+      if (!window.YT || !window.YT.Player) return;
+      ytPlayer = new YT.Player('yt-hidden-box', {
+        height: '1',
+        width: '1',
+        playerVars: {
+          autoplay: 1,
+          controls: 0,
+          playsinline: 1,
+          rel: 0,
+          modestbranding: 1
+        },
+        events: {
+          onReady: () => {
+            ytReady = true;
+            try {
+              ytPlayer.setVolume(settings.volume || 100);
+            } catch (_) {}
+          },
+          onStateChange: e => {
+            if (!activeYtMode || !window.YT) return;
+            if (e.data === YT.PlayerState.PLAYING) {
+              isPlaying = true;
+              try {
+                ytPlayer.setVolume(settings.volume || 100);
+                ytPlayer.setPlaybackRate(settings.speed || 1);
+              } catch (_) {}
+              updatePlayerUI();
+              updateMediaSessionMetadata(currentTrack);
+              syncDynamicIslandState(true);
+            } else if (e.data === YT.PlayerState.PAUSED) {
+              isPlaying = false;
+              updatePlayerUI();
+              updateMediaSessionMetadata(currentTrack);
+              syncDynamicIslandState(false);
+            } else if (e.data === YT.PlayerState.ENDED) {
+              isPlaying = false;
+              syncDynamicIslandState(false);
+              if (stopAfterCurrent) {
+                setSleepTimer(0);
+                updatePlayerUI();
+                showToast('Berhenti di akhir lagu sesuai timer.');
+                return;
+              }
+              if (repeatMode === 'one' && ytPlayer && ytPlayer.seekTo) {
+                ytPlayer.seekTo(0, true);
+                ytPlayer.playVideo();
+                return;
+              }
+              if (settings.autoNext) {
+                playNext(false);
+              } else {
+                updatePlayerUI();
+              }
+            }
+          },
+          onError: () => {
+            if (activeYtMode) {
+              activeYtMode = false;
+              streamAudio.muted = false;
+              streamAudio.play().catch(() => {});
+            }
+          }
+        }
+      });
+    };
 
     async function fetchWithTimeout(url, timeoutMs = 4500) {
       const ctrl = new AbortController();
@@ -4245,84 +4548,138 @@
       }
     }
 
-    async function fetchFullAudio(query) {
+    async function findYoutubeId(query) {
       const cleanQuery = (query || '').trim();
       if (!cleanQuery) return null;
-      if (pipedStreamCache.has(cleanQuery)) {
-        return pipedStreamCache.get(cleanQuery);
-      }
+      if (ytIdCache.has(cleanQuery)) return ytIdCache.get(cleanQuery);
 
-      for (const host of PIPED_INSTANCES) {
+      const mirrors = [
+        'https://pipedapi.kavin.rocks',
+        'https://pipedapi.garudalinux.org',
+        'https://kavin.rocks',
+        'https://garudalinux.org'
+      ];
+
+      for (const host of mirrors) {
         try {
           const res = await fetchWithTimeout(
             `${host}/search?q=${encodeURIComponent(cleanQuery)}&filter=music_songs`,
-            4000
+            4200
           );
           if (!res.ok) continue;
-          const contentType = res.headers.get('content-type') || '';
-          if (!contentType.includes('application/json')) continue;
-
+          const ctype = res.headers.get('content-type') || '';
+          if (!ctype.includes('application/json')) continue;
           const data = await res.json();
-          const items = data.items || [];
-          const item = items.find(it => it && it.url && it.url.includes('v='));
-          if (!item) continue;
-
-          const videoId = item.url.split('v=')[1].split('&')[0];
-          if (!videoId) continue;
-
-          const streamRes = await fetchWithTimeout(`${host}/streams/${videoId}`, 4500);
-          if (!streamRes.ok) continue;
-          const streamData = await streamRes.json();
-          const streams = (streamData.audioStreams || []).filter(s => s && s.url);
-          streams.sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0));
-          const bestAudio = streams[0];
-          if (bestAudio && bestAudio.url) {
-            pipedStreamCache.set(cleanQuery, bestAudio.url);
-            return bestAudio.url;
+          const item = (data.items || []).find(it => it && it.url && it.url.includes('v='));
+          if (item && item.url) {
+            const vid = item.url.split('v=')[1].split('&')[0];
+            if (vid) {
+              ytIdCache.set(cleanQuery, vid);
+              return vid;
+            }
           }
         } catch (_) {}
       }
+
+      const ytKey = (settings.youtubeApiKey || ARYA_API_CONFIG.youtubeApiKey || '').trim();
+      if (ytKey) {
+        try {
+          const ytRes = await fetchWithTimeout(
+            `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&maxResults=1&q=${encodeURIComponent(cleanQuery)}&key=${encodeURIComponent(ytKey)}`,
+            4500
+          );
+          if (ytRes.ok) {
+            const ytJson = await ytRes.json();
+            const vid = ytJson.items && ytJson.items[0] && ytJson.items[0].id && ytJson.items[0].id.videoId;
+            if (vid) {
+              ytIdCache.set(cleanQuery, vid);
+              return vid;
+            }
+          }
+        } catch (_) {}
+      }
+
       return null;
     }
 
-    (function installAudioUpgradeHook() {
+    (function installYouTubeBridgeHook() {
       const origPlay = HTMLAudioElement.prototype.play;
-      HTMLAudioElement.prototype.play = async function() {
-        try {
-          if (this.src && this.src.includes('apple.com') && !this.dataset.upgraded) {
-            const trackTitle = (currentTrack && currentTrack.title) ? currentTrack.title : '';
-            const trackArtist = (currentTrack && currentTrack.artist) ? currentTrack.artist : '';
-            const fallbackEl = document.querySelector('#npTitle, #miniTitle, .track-row.playing .track-title');
-            const query = trackTitle
-              ? `${trackTitle} ${trackArtist}`.trim()
-              : (fallbackEl ? fallbackEl.textContent.trim() : '');
+      const origPause = HTMLAudioElement.prototype.pause;
 
-            if (query) {
-              this.dataset.upgraded = 'pending';
-              const fullUrl = await fetchFullAudio(query);
-              if (fullUrl) {
-                this.src = fullUrl;
-                this.dataset.upgraded = 'done';
-                if (currentTrack && currentTrack.streamUrl && currentTrack.streamUrl.includes('apple.com')) {
-                  currentTrack.streamUrl = fullUrl;
+      HTMLAudioElement.prototype.play = async function() {
+        if (this.src && this.src.includes('apple.com')) {
+          const trackTitle = (currentTrack && currentTrack.title) ? currentTrack.title : '';
+          const trackArtist = (currentTrack && currentTrack.artist) ? currentTrack.artist : '';
+          const fallbackEl = document.querySelector('#npTitle, #miniTitle, .track-row.playing .track-title');
+          const query = trackTitle
+            ? `${trackTitle} ${trackArtist}`.trim()
+            : (fallbackEl ? fallbackEl.textContent.trim() : '');
+
+          if (query && ytReady && ytPlayer) {
+            activeYtMode = true;
+            this.muted = true;
+            if (query !== lastYtQuery) {
+              lastYtQuery = query;
+              const vid = await findYoutubeId(query);
+              if (vid && ytPlayer && ytPlayer.loadVideoById) {
+                ytPlayer.loadVideoById(vid);
+                if (currentTrack && currentTrack.source === '30s') {
                   currentTrack.source = 'FULL';
                   updatePlayerUI();
                 }
+                return Promise.resolve();
               } else {
-                this.dataset.upgraded = 'fallback';
+                // Fallback to 30s preview unmuted if no YT video ID found
+                activeYtMode = false;
+                this.muted = false;
               }
+            } else {
+              if (ytPlayer && ytPlayer.playVideo) ytPlayer.playVideo();
+              return Promise.resolve();
             }
           }
-        } catch (_) {
-          this.dataset.upgraded = 'fallback';
+        } else {
+          activeYtMode = false;
+          this.muted = false;
+          if (ytReady && ytPlayer && ytPlayer.pauseVideo) {
+            try { ytPlayer.pauseVideo(); } catch (_) {}
+          }
         }
         return origPlay.apply(this, arguments);
       };
+
+      HTMLAudioElement.prototype.pause = function() {
+        if (activeYtMode && ytReady && ytPlayer && ytPlayer.pauseVideo) {
+          try { ytPlayer.pauseVideo(); } catch (_) {}
+        }
+        return origPause.apply(this, arguments);
+      };
     })();
 
+    // Sync YouTube IFrame progress bar, duration, volume, and speed
+    setInterval(() => {
+      if (!activeYtMode || !ytReady || !ytPlayer || isScrubbing) return;
+      try {
+        const dur = typeof ytPlayer.getDuration === 'function' ? ytPlayer.getDuration() : 0;
+        const cur = typeof ytPlayer.getCurrentTime === 'function' ? ytPlayer.getCurrentTime() : 0;
+        if (dur > 0 && isFinite(dur)) {
+          const pct = Math.min(100, Math.max(0, (cur / dur) * 100));
+          document.getElementById('miniProgressFill').style.width = `${pct}%`;
+          document.getElementById('npScrubber').value = Math.round((cur / dur) * 1000);
+          document.getElementById('npCurrentTime').textContent = formatTime(cur);
+          document.getElementById('npDuration').textContent = formatTime(dur);
+        }
+      } catch (_) {}
+    }, 500);
+
     function stopAllPlayers() {
+      activeYtMode = false;
+      streamAudio.muted = false;
       streamAudio.pause();
       localAudio.pause();
+      if (ytReady && ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
+        try { ytPlayer.pauseVideo(); } catch (_) {}
+      }
     }
 
     function fadeVolume(audioEl, fromVol, toVol, durationMs) {
@@ -4381,8 +4738,12 @@
       isPlaying = false;
       updateAmbientFromImage(track.artwork, track.title);
       updatePlayerUI();
+      updateMediaSessionMetadata(track);
       syncDynamicIslandState(true);
-      if (document.getElementById('npLyricsPane').style.display === 'block') {
+      if (
+        document.getElementById('npLyricsPane').style.display === 'block' ||
+        document.getElementById('lyricsFullModal').classList.contains('open')
+      ) {
         loadLyricsForCurrentTrack(false);
       }
 
@@ -4437,6 +4798,25 @@
 
       if (!activeAudio.src && currentTrack.streamUrl) {
         startTrack(currentTrack);
+        return;
+      }
+
+      if (activeYtMode && ytReady && ytPlayer) {
+        if (isPlaying) {
+          try { ytPlayer.pauseVideo(); } catch (_) {}
+          isPlaying = false;
+          updatePlayerUI();
+          updateMediaSessionMetadata(currentTrack);
+          syncDynamicIslandState(false);
+          syncWakeLock();
+        } else {
+          try { ytPlayer.playVideo(); } catch (_) {}
+          isPlaying = true;
+          updatePlayerUI();
+          updateMediaSessionMetadata(currentTrack);
+          syncDynamicIslandState(true);
+          syncWakeLock();
+        }
         return;
       }
 
@@ -4495,8 +4875,21 @@
     }
 
     [streamAudio, localAudio].forEach(el => {
+      el.addEventListener('play', () => {
+        if (el !== activeAudio) return;
+        isPlaying = true;
+        updateMediaSessionMetadata(currentTrack);
+      });
+      el.addEventListener('pause', () => {
+        if (el !== activeAudio) return;
+        if (!activeYtMode) {
+          isPlaying = false;
+          updateMediaSessionMetadata(currentTrack);
+        }
+      });
       el.addEventListener('ended', () => {
         if (el !== activeAudio) return;
+        if (activeYtMode) return;
         isPlaying = false;
         syncDynamicIslandState(false);
         if (stopAfterCurrent) {
@@ -4521,7 +4914,7 @@
       });
 
       el.addEventListener('timeupdate', () => {
-        if (el !== activeAudio || isScrubbing) return;
+        if (el !== activeAudio || isScrubbing || activeYtMode) return;
         const dur = el.duration || 0;
         const cur = el.currentTime || 0;
         const pct = dur > 0 ? (cur / dur) * 100 : 0;
@@ -5342,13 +5735,23 @@
     const npScrubber = document.getElementById('npScrubber');
     npScrubber.addEventListener('pointerdown', () => { isScrubbing = true; }, { passive: true });
     npScrubber.addEventListener('input', e => {
-      const dur = activeAudio.duration || 0;
+      const dur = (activeYtMode && ytReady && ytPlayer && typeof ytPlayer.getDuration === 'function')
+        ? (ytPlayer.getDuration() || 0)
+        : (activeAudio.duration || 0);
       if (dur > 0) {
         const previewSec = (parseInt(e.target.value, 10) / 1000) * dur;
         document.getElementById('npCurrentTime').textContent = formatTime(previewSec);
       }
     });
     npScrubber.addEventListener('change', e => {
+      if (activeYtMode && ytReady && ytPlayer && typeof ytPlayer.getDuration === 'function') {
+        const ytDur = ytPlayer.getDuration() || 0;
+        if (ytDur > 0) {
+          ytPlayer.seekTo((parseInt(e.target.value, 10) / 1000) * ytDur, true);
+        }
+        isScrubbing = false;
+        return;
+      }
       const dur = activeAudio.duration || 0;
       if (dur > 0) {
         activeAudio.currentTime = (parseInt(e.target.value, 10) / 1000) * dur;
@@ -5379,6 +5782,158 @@
       const next = cycle[(cycle.indexOf(settings.sleepMinutes) + 1) % cycle.length];
       setSleepTimer(next);
     });
+
+    document.getElementById('btnNpQuickLyrics').addEventListener('click', () => {
+      openLyricsFullModal();
+    });
+
+    document.getElementById('btnNpQuickDownload').addEventListener('click', () => {
+      downloadCurrentTrackToPhone();
+    });
+
+    // Full-Screen Lyrics Modal Controls
+    document.getElementById('btnCloseLyricsModal').addEventListener('click', () => {
+      document.getElementById('lyricsFullModal').classList.remove('open');
+    });
+    document.getElementById('btnModalReloadLyrics').addEventListener('click', () => {
+      loadLyricsForCurrentTrack(true);
+    });
+    document.getElementById('btnModalEditLyrics').addEventListener('click', () => {
+      if (!currentTrack) return;
+      document.getElementById('textareaModalCustomLyrics').value = customLyricsMap[currentTrack.id] || '';
+      document.getElementById('modalCustomLyricsEditor').style.display = 'block';
+    });
+    document.getElementById('btnCancelModalLyrics').addEventListener('click', () => {
+      document.getElementById('modalCustomLyricsEditor').style.display = 'none';
+    });
+    document.getElementById('btnSaveModalLyrics').addEventListener('click', () => {
+      if (!currentTrack) return;
+      const txt = document.getElementById('textareaModalCustomLyrics').value.trim();
+      if (txt) {
+        customLyricsMap[currentTrack.id] = txt;
+      } else {
+        delete customLyricsMap[currentTrack.id];
+      }
+      localStorage.setItem('arya_lyrics_v4', JSON.stringify(customLyricsMap));
+      document.getElementById('modalCustomLyricsEditor').style.display = 'none';
+      loadLyricsForCurrentTrack(false);
+      showToast('Lirik disimpan offline');
+    });
+
+    // =========================================================================
+    // DIRECT DOWNLOAD ENGINE (SIMPAN KE FOLDER DOWNLOAD HP & OFFLINE ARYA)
+    // =========================================================================
+    let isDownloadingTrack = false;
+
+    function sanitizeDownloadFileName(artist, title) {
+      const base = `${artist || 'Arya'} - ${title || 'Audio'}`
+        .replace(/[\\/:*?"<>|]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 75);
+      return `${base || 'Arya_Music'}.mp3`;
+    }
+
+    async function downloadCurrentTrackToPhone() {
+      const btn = document.getElementById('btnNpQuickDownload');
+      if (!currentTrack) {
+        showToast('Pilih lagu terlebih dahulu untuk diunduh.');
+        return;
+      }
+      if (currentTrack.source === 'LOKAL') {
+        showToast('Lagu ini sudah tersimpan di memori HP.');
+        return;
+      }
+      if (isDownloadingTrack) {
+        showToast('Sedang mengunduh lagu...');
+        return;
+      }
+
+      isDownloadingTrack = true;
+      const origLabel = btn ? btn.innerHTML : '&#11015; Download';
+      if (btn) btn.innerHTML = '&#9203; Mengunduh...';
+      showToast('Menyiapkan unduhan ke folder Download HP...');
+
+      try {
+        let downloadUrl = currentTrack.streamUrl || '';
+        if (currentTrack.needsResolve) {
+          downloadUrl = await resolveCustomStream(currentTrack);
+          currentTrack.streamUrl = downloadUrl;
+          currentTrack.needsResolve = false;
+        }
+
+        // If track is an apple.com preview or YouTube mode, search Audius FULL catalog for a direct downloadable stream
+        if (!downloadUrl || downloadUrl.includes('apple.com')) {
+          const audiusMatches = await fetchAudiusTracks(`${currentTrack.title} ${currentTrack.artist}`, false);
+          if (audiusMatches && audiusMatches.length > 0 && audiusMatches[0].streamUrl) {
+            downloadUrl = audiusMatches[0].streamUrl;
+          }
+        }
+
+        if (!downloadUrl || downloadUrl.includes('apple.com')) {
+          showToast('Lagu ini hanya mendukung streaming online (tidak ada file MP3 langsung).');
+          return;
+        }
+
+        const fileName = sanitizeDownloadFileName(currentTrack.artist, currentTrack.title);
+        const plugin = getNativeMediaPlugin();
+
+        // Native Android APK Path -> Writes directly to public Download folder + registers in Arya offline library
+        if (plugin && typeof plugin.downloadAudioToDownloads === 'function') {
+          const res = await plugin.downloadAudioToDownloads({
+            url: downloadUrl,
+            fileName,
+            title: currentTrack.title,
+            artist: currentTrack.artist
+          });
+          if (res && res.success) {
+            if (res.filePath) {
+              await persistNativeTracks([{
+                id: 'dl_' + Date.now(),
+                title: currentTrack.title,
+                artist: currentTrack.artist,
+                fileName,
+                filePath: res.filePath
+              }], true);
+            }
+            showToast(`Tersimpan di folder Download HP: ${fileName}`);
+            return;
+          }
+        }
+
+        // Mobile Browser / WebView Blob Download Fallback -> Saves to Download folder
+        try {
+          const resp = await fetch(downloadUrl);
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          const blob = await resp.blob();
+          const blobUrl = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = blobUrl;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 8000);
+          showToast(`Berhasil diunduh ke folder Download: ${fileName}`);
+        } catch (_) {
+          const a = document.createElement('a');
+          a.href = downloadUrl;
+          a.download = fileName;
+          a.target = '_blank';
+          a.rel = 'noopener';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          showToast('Membuka unduhan langsung ke folder Download...');
+        }
+      } catch (_) {
+        showToast('Gagal mengunduh audio. Periksa koneksi internet.');
+      } finally {
+        isDownloadingTrack = false;
+        if (btn) btn.innerHTML = origLabel;
+      }
+    }
+
 
     // =========================================================================
     // 20-BAR REACTIVE AUDIO VISUALIZER + BASS HALO PULSE
